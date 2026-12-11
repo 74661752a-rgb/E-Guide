@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Manual Guide</title>
+<meta name="claude:search" content="집에 있는 가전제품을 명판 사진으로 등록하고, 보증 기간과 소모품 교체·청소 일정을 한눈에 보는 휴대폰 크기 웹앱입니다. 방별로 제품을 나눠 보고, 제품마다 AI에게 사용법을 물어볼 수 있습니다. 흰 카드와 검은 버튼의 깔끔한 모바일 화면이며, 가전 관리 노트나 보증서 보관함과 비슷합니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f1f1ef">
+<style>
+:root{--bg:#f1f1ef;--card:#fff;--ink:#1a1a1a;--sub:#5c5c58;--line:#dcdcd8;--bd:#85857f;--warn:#fdf3dc;--warnink:#774d00;--ok:#17703a;--blue:#1558b0;--chip:#f3f3f1;--err:#b3261e;--pillbg:#e6effc}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Pretendard","Noto Sans KR",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-wrap:anywhere}
+#app{width:100%;max-width:420px;margin:0 auto;min-height:100vh;background:var(--card);position:relative;overflow-x:hidden;padding-top:env(safe-area-inset-top)}
+/* 큰 화면(컴퓨터)에서는 휴대폰 모양 틀 안에 표시 */
+@media(min-width:460px){body{padding:24px 0}#app{width:390px;max-width:390px;height:812px;min-height:0;margin:0 auto;border-radius:38px;border:8px solid #111;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+::placeholder{color:var(--sub);opacity:1}
+a{color:var(--blue)}
+.pad{padding:14px 20px 24px}
+/* 위 줄 */
+.top{display:flex;align-items:center;gap:6px;margin-bottom:10px;min-height:44px}
+.top h1{font-size:20px;margin:0;font-weight:700;flex:1;min-width:0}
+.top .t{flex:1;min-width:0;display:flex;align-items:center;gap:4px;font-size:18px;font-weight:600}
+.top .r{color:var(--sub);flex:none}
+.ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;position:relative}
+.ib:active{background:var(--chip)}
+.dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--err)}
+/* 햄버거 메뉴 */
+#menu{border:1px solid var(--bd);border-radius:14px;margin:0 0 12px;overflow:hidden}
+#menu[hidden]{display:none}
+#menu button{display:block;width:100%;text-align:left;min-height:48px;padding:0 16px;border-bottom:1px solid var(--line)}
+#menu button:last-child{border-bottom:0}
+#menu button:active{background:var(--chip)}
+/* 알림·칩·목록 */
+.alert{background:var(--warn);color:var(--warnink);border-radius:14px;padding:12px 14px;margin:6px 0 14px}
+.alert b{display:block;margin-bottom:2px;font-weight:600}
+.alert.none{background:var(--chip);color:var(--sub)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-bottom:6px;scrollbar-width:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bd)}
+.chip.on{background:var(--chip);border:2px solid var(--ink);font-weight:700}
+.li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.li:last-of-type{border-bottom:0}
+.li>span:nth-child(2){flex:1;min-width:0}
+.ico{flex:none;width:40px;height:40px;border-radius:10px;background:var(--chip);display:grid;place-items:center;color:var(--sub)}
+.li .n{font-weight:600}
+.li .m{color:var(--sub)}
+.li .g{flex:none;display:grid;place-items:center;width:32px}
+/* 단추: 진한(검정) 단추는 화면에 하나만 */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;background:var(--ink);color:var(--card);font-weight:600;margin-top:14px}
+.btn:disabled{opacity:.5}
+.btn.out{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+.btn.out.danger{color:var(--err);border-color:var(--err)}
+.btn.ghost{background:var(--chip);color:var(--ink);min-height:44px;font-weight:500;margin-top:8px}
+.link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.link.red{color:var(--err)}
+.center{display:flex;justify-content:center;flex-wrap:wrap}
+.note{color:var(--sub);margin:10px 0 0}
+.empty{text-align:center;color:var(--sub);padding:34px 0}
+/* 등록 폼 */
+.plate{border:2px dashed var(--bd);border-radius:12px;padding:12px;margin-bottom:6px;min-height:78px;display:grid;place-items:center;color:var(--sub);text-align:center}
+.plate img{max-width:100%;max-height:150px;border-radius:8px}
+.fr{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px;min-height:52px;padding:2px 8px;border-radius:8px}
+.row label{flex:none;width:78px;color:var(--sub)}
+.row input,.row select{flex:1;min-width:0;width:100%;border:0;background:none;outline:0;min-height:44px;font-weight:500}
+.row:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.row .st{flex:none;color:var(--ok);min-width:18px;text-align:right}
+.row.warn{background:var(--warn)}
+.row.warn .st{color:var(--warnink);font-weight:600}
+.row.warn input{color:var(--warnink)}
+.fr.bad .row{box-shadow:inset 0 0 0 2px var(--err)}
+.err{color:var(--err);padding:0 8px;min-height:0}
+.err:not(:empty){padding:4px 8px 8px}
+.fr.bad{border-bottom-color:transparent}
+/* 상세 */
+.card{border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 10px;font-size:16px;font-weight:700}
+.bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar.off i{background:var(--sub)}
+.wl{display:flex;justify-content:space-between;gap:8px}
+.wl .e{color:var(--sub)}.wl .e.ok{color:var(--ok);font-weight:600}
+.sec{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sec .tx{flex:1;min-width:0}.sec .tx b{display:block;font-weight:600}.sec .tx span{color:var(--sub)}
+.sm{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+/* 팝업 */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.sh{background:var(--card);width:100%;max-width:420px;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sh h2{margin:0 0 10px;font-size:18px}
+.fld{margin:12px 0 0}
+.fld label{display:block;color:var(--sub);margin-bottom:4px}
+.fld input,.fld textarea,.fld select{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink)}
+.fld textarea{min-height:120px;resize:vertical}
+.fld.bad input,.fld.bad textarea,.fld.bad select{border:2px solid var(--err)}
+.fld .err{padding:4px 2px 0}
+@media(min-width:460px){.sh{max-width:390px}}
+/* 질문 화면 */
+.chat{display:flex;flex-direction:column;height:100vh;max-height:100vh}
+@media(min-width:460px){.chat{height:100%;max-height:100%}}
+.msgs{flex:1;overflow-y:auto;padding:4px 20px 12px;display:flex;flex-direction:column;gap:10px}
+.u{align-self:flex-end;background:var(--chip);padding:9px 14px;border-radius:16px 16px 4px 16px;max-width:85%}
+.a{align-self:flex-start;border:1px solid var(--bd);padding:11px 14px;border-radius:16px 16px 16px 4px;max-width:92%;white-space:pre-wrap}
+.pill{display:inline-block;background:var(--pillbg);color:var(--blue);padding:0 8px;border-radius:7px;margin-left:3px;white-space:nowrap}
+.src{align-self:flex-start;background:var(--chip);color:var(--sub);padding:8px 12px;border-radius:10px;max-width:92%}
+.sug{display:flex;flex-wrap:wrap;gap:8px}
+.sug button{min-height:44px;border:1px solid var(--bd);border-radius:999px;padding:0 16px}
+.inp{display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.inp input{flex:1;min-width:0;min-height:48px;border:1px solid var(--bd);border-radius:999px;padding:0 16px;background:var(--card)}
+.inp.bad input{border:2px solid var(--err)}
+.qe{padding:0 20px}
+.send{flex:none;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center}
+.send:disabled{opacity:.5}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:88vw;text-align:center}
+
+/* 3초 테스트: 첫 화면의 핵심 한 줄을 가장 크게 */
+.alert.hero{padding:18px 16px}
+.alert.hero .big{font-size:24px;font-weight:800;line-height:1.3}
+.alert.hero .when{font-size:20px;font-weight:700;margin-top:2px}
+.alert.hero .more{margin-top:10px;padding-top:10px;border-top:1px solid currentColor}
+.card .big{font-size:22px;font-weight:800;line-height:1.3;margin-bottom:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+/* 방 아이콘 레일: 제품 목록 아래, 등록 단추 위에 2칸으로 */
+.rail{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 0}
+.rb{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;padding:2px 8px;border-radius:14px;border:1px solid var(--bd);color:var(--sub)}
+.rb.on{border:2px solid var(--ink);background:var(--chip);color:var(--ink);font-weight:700}
+
+/* 홈: 한 화면 안에 맞춤. 제품이 많으면 목록만 안에서 스크롤 */
+.pad.home{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:12px}
+@media(min-width:460px){.pad.home{height:100%}}
+.home .top{margin-bottom:4px;flex:none}
+.home .alert{flex:none;margin:4px 0 6px;padding:12px 14px}
+.home button.alert{display:block;width:100%;text-align:left}
+.home .alert.hero .big{font-size:22px}
+.home .alert.hero .when{font-size:18px;margin-top:0}
+.listcol{flex:0 1 auto;min-height:0;overflow-y:auto}
+.home .li{min-height:52px;padding:4px 0;line-height:1.3}
+.home .empty{padding:20px 0}
+.home .rail,.home .btn{flex:none}
+.home .btn{margin-top:8px;min-height:48px}
+#menu{flex:none}
+
+.hdrbtn{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 4px;border:2px solid var(--ink);border-radius:12px;font-weight:600;background:var(--card);color:var(--ink)}
+.lang{flex:none;display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.lang button{min-width:48px;min-height:44px;font-weight:600;color:var(--sub)}
+.lang button+button{border-left:2px solid var(--ink)}
+.lang button[aria-pressed=true]{background:var(--chip);color:var(--ink);font-weight:800;box-shadow:inset 0 -4px 0 var(--ink)}
+
+/* ===== 리퀴드 글라스: 파스텔 번짐 배경 + 비치는 유리 카드 ===== */
+:root{--glass:rgba(255,255,255,.62);--glassbd:rgba(255,255,255,.9);--glassin:rgba(255,255,255,.95);--gshadow:0 8px 24px rgba(70,80,140,.14);--gwarn:rgba(255,238,196,.78);
+--bggrad:radial-gradient(120% 70% at 0% 0%,#bcd8ff 0%,transparent 60%),radial-gradient(100% 60% at 100% 25%,#f8c9e6 0%,transparent 60%),radial-gradient(120% 60% at 20% 100%,#ffe3b8 0%,transparent 60%),#eef1fb}
+--bggrad:radial-gradient(120% 70% at 0% 0%,#27386f 0%,transparent 60%),radial-gradient(100% 60% at 100% 25%,#4a2a63 0%,transparent 60%),radial-gradient(120% 60% at 20% 100%,#3b3224 0%,transparent 60%),#12131c}
+#app{background:var(--bggrad);background-attachment:local}
+.alert,.rb,.btn.out,.hdrbtn,#menu,.lang,.card,.a,.fld input,.fld textarea,.fld select,.inp input,.sug button,.ico{
+  background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);
+  border:1px solid var(--glassbd);box-shadow:var(--gshadow),inset 0 1px 0 var(--glassin)}
+.alert{background:var(--gwarn)}
+.alert.none{background:var(--glass);color:var(--sub)}
+.rb.on{background:var(--glass);border:2px solid var(--ink)}
+.btn.out,.hdrbtn{border:2px solid var(--ink)}
+.rb{color:var(--ink)}
+.lang button[aria-pressed=true]{background:rgba(255,255,255,.35)}
+.listcol{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid var(--glassbd);border-radius:18px;padding:0 14px;box-shadow:var(--gshadow),inset 0 1px 0 var(--glassin);margin-bottom:12px}
+.btn:not(.out):not(.ghost){box-shadow:0 8px 20px rgba(20,20,40,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.u{background:var(--glass);border:1px solid var(--glassbd)}
+.sh{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);border:1px solid var(--glassbd);border-bottom:0;box-shadow:0 -10px 40px rgba(40,40,90,.25),inset 0 1px 0 var(--glassin)}
+.sh{background:rgba(255,255,255,.8)}
+.inp{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--glassbd)}
+.sec{border-color:rgba(120,120,150,.25)}
+.li{border-color:rgba(120,120,150,.25)}
+@media(prefers-reduced-transparency:reduce){.alert,.rb,.btn.out,.hdrbtn,#menu,.lang,.card,.a,.listcol,.sh,.inp{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
+
+/* 언어 버튼: 알약 스위치 */
+.lang{position:relative;width:112px;height:52px;box-sizing:border-box;border-radius:26px;border:1px solid var(--glassbd);overflow:hidden;box-shadow:var(--gshadow),inset 0 1px 0 var(--glassin)}
+.lang{padding:4px;display:flex;gap:0}
+.lang button,.lang button+button{position:relative;flex:1;min-width:0;min-height:44px;border-radius:22px;transition:background .2s;border:0;background:none;padding:0;font-weight:600;color:var(--ink);text-align:center;box-shadow:none}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:700;box-shadow:none}
+
+</style>
+</head>
+<body>
+<div id="app" role="main"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden aria-label="명판 사진 고르기">
+<input type="file" id="qfile" accept="image/*" hidden aria-label="QR 코드 사진 고르기">
+<input type="file" id="mfile" accept=".pdf,.txt,.md,.csv,.html,.htm,application/pdf,text/*" hidden aria-label="내려받은 설명서 파일 고르기">
+<input type="file" id="rfile" accept="image/*" capture="environment" hidden aria-label="영수증 사진 고르기">
+<script>
+/* 한국어/영어 전환: 화면에 그려진 글자를 영어로 바꿔 보여줘요 (한국어가 원본) */
+(function(){
+var LANG='ko',MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var HAN=/[가-힣]/;
+/* 글자 칸 전체가 같을 때만 바꾸는 짧은 말 */
+var EXACT={
+'홈':'Home','전체':'All','거실':'Living room','주방':'Kitchen','세탁실':'Laundry','안방':'Main room','방1':'Room 1','방2':'Room 2','기타':'Other',
+'열기':'Open','등록':'Add','수정':'Edit','삭제':'Delete','저장':'Save','취소':'Cancel','닫기':'Close','추가':'Add','했어요':'Done','없음':'None','선택':'Optional',
+'오늘':'Today','이름':'Name','날짜':'Date','내용':'Details','메뉴':'Menu','메뉴 열기':'Open menu','메뉴 닫기':'Close menu','뒤로':'Back','삭제하기':'Delete','할 일':'Task',
+'교체':'replacement','청소':'cleaning','확인 필요':'Check','다가오는 일':'Upcoming'
+};
+/* 숫자가 들어간 말: 먼저 적용 */
+var RX=[
+[/(\d{4})년 (\d+)월 제조/g,function(m,y,mo){return 'Made '+MON[mo-1]+' '+y}],
+[/(\d+)월 (\d+)일/g,function(m,mo,d){return MON[mo-1]+' '+d}],
+[/(\d+)개월 남음/g,'$1 months left'],[/(\d+)일 남음/g,'$1 days left'],[/(\d+)일 지남/g,'$1 days overdue'],
+[/외 (\d+)건 보기/g,'$1 more'],[/다가오는 일 (\d+)건 모두 보기/g,'View all $1 upcoming items'],
+[/(\d+)개월마다/g,'every $1 months'],
+[/품질보증 (\d+)년/g,'Quality warranty $1 yr'],[/부품보유 (\d+)년/g,'Parts availability $1 yr'],
+[/(\d{4}-\d{2})까지/g,'until $1'],[/(\d{4}-\d{2}) 만료/g,'expired $1'],[/(\d+)% 지났어요/g,'$1% elapsed'],
+[/(\d+)쪽 읽음/g,'$1 pages read'],[/(\d+)덩어리 읽음/g,'$1 chunks read'],
+[/저장했어요\. (\d+)쪽의 글자를 읽었어요/g,'Saved. Read text from $1 pages'],[/저장했어요\. (\d+)덩어리의 글자를 읽었어요/g,'Saved. Read text from $1 chunks'],
+[/남은 질문 (\d+)\/(\d+)/g,'Questions left $1/$2'],
+[/질문은 (\d+)자 이내로 적어 주세요/g,'Keep your question within $1 characters'],
+[/(\d+)자 이내로 적어 주세요/g,'Keep it within $1 characters'],
+[/(\d+)에서 (\d+) 사이 숫자로 적어 주세요/g,'Enter a number from $1 to $2'],
+[/(\d+)에서 (\d+) 사이의 숫자로 적어 주세요/g,'Enter a number from $1 to $2'],
+[/파일이 너무 커요\. (\d+)MB 이하로 골라 주세요/g,'File is too large. Choose one under $1MB'],
+[/다음 일정은 (.+)이에요/g,'The next one is $1'],
+[/구매일을 (.+)로 넣었어요\. 맞는지 확인해 주세요/g,'Purchase date set to $1. Please check it'],
+[/QR에서 (.+)을\(를\) 읽었어요\. 나머지를 채워 주세요\./g,'Read from QR: $1. Please fill in the rest.'],
+[/제품 정보가 아닌 QR이에요:/g,'Not a product QR:'],
+[/^"(.+)" 삭제$/g,'Delete "$1"'],
+[/(.+)에는 제품이 없어요\./g,'$1 has no products.'],
+[/(.+)에 대해 궁금한 걸 물어보세요\./g,'Ask anything about $1.'],
+[/(.+)에 대한 질문/g,'Question about $1'],[/(.+)에 대해 물어보기/g,'Ask about $1'],[/^(.+)에 질문$/g,'Ask about $1'],
+[/(.+) 했어요$/g,'$1 done'],[/(.+) 일정 삭제$/g,'Delete $1 task'],
+[/(교체|청소)(?=$|\s·|\))/g,function(m){return m==='교체'?'replacement':'cleaning'}],
+[/· 오늘/g,'· Today'],[/\(오늘\)/g,'(Today)']
+];
+/* 긴 말부터 바꿔요 */
+var SUBS=[
+['30일 안에 할 일이 없어요','Nothing due in the next 30 days'],['90일 안에 다가오는 일이 없어요.','Nothing due in the next 90 days.'],
+['아직 등록한 제품이 없어요.','No products yet.'],['아래 버튼으로 첫 제품을 등록해 보세요.','Add your first product with the button below.'],
+['사진 없이 직접 입력','Enter without a photo'],['예시 제품 지우기','Clear sample products'],['파일받기','Get file'],
+['명판 찍어서 등록','Register by nameplate photo'],['QR 코드로 등록','Register by QR code'],['방 고르기','Choose room'],['언어 선택','Language'],
+['품질보증은 끝났어요','Quality warranty has ended'],['보증이 모두 끝났어요','All warranties have ended'],['보증 기간을 알 수 없어요','Warranty period unknown'],
+['정보 수정에서 구매일을 넣어 주세요.','Add the purchase date in Edit info.'],
+['링크 저장됨','Link saved'],['내용 붙여넣음 (AI가 참고해요)','Text pasted (AI uses it)'],['아직 없어요. 링크나 내용을 넣어 두세요','None yet. Add a link or text'],
+['글자 못 읽음','Text unreadable'],['받은 파일 삭제','Delete received file'],['받은 파일','Received file'],['사용설명서','Manual'],['수리 이력 추가','Add repair record'],['수리 이력','Repair history'],
+['이 제품에 질문하기','Ask about this product'],['정보 수정','Edit info'],['+ 소모품·청소 일정 추가','+ Add consumable / cleaning task'],['소모품·청소 일정 추가','Add consumable / cleaning task'],
+['사용설명서 등록','Add manual'],['설명서 링크 (https://로 시작)','Manual link (starts with https://)'],['설명서 내용 붙여넣기 (선택)','Paste manual text (optional)'],
+['예) [p.32] UE는 세탁물이 한쪽으로 쏠렸다는 뜻…','e.g. [p.32] UE means the load is unbalanced…'],
+['내용을 붙여 넣으면 AI가 그 내용만 보고 답하고, 쪽수는 (p.32)처럼 적어 둔 만큼 보여줘요.','If you paste text, the AI answers only from it and shows page numbers where you mark them like (p.32).'],
+['QR 코드로 링크 읽기','Read link from QR code'],
+['https:// 로 시작하는 주소만 넣을 수 있어요','Only addresses starting with https:// are allowed'],['올바른 주소가 아니에요','Not a valid address'],['내용이 너무 길어요. 2만 자 이내로 줄여 주세요','Too long. Keep it under 20,000 characters'],
+['몇 개월마다','Every how many months'],['다음 날짜','Next date'],['예: 필터','e.g. Filter'],['할 일 (교체 또는 청소)','Task (replace or clean)'],
+['이름을 넣어 주세요','Enter a name'],['할 일을 적어 주세요','Enter the task'],['날짜를 골라 주세요','Pick a date'],['날짜 모양이 맞지 않아요','Invalid date format'],
+['예: 배수 펌프 교체, 5만원','e.g. Replaced drain pump'],['내용을 넣어 주세요','Enter details'],['수리 날짜는 오늘보다 뒤일 수 없어요','Repair date cannot be in the future'],
+['이 제품의 일정과 수리 이력도 함께 지워지고 되돌릴 수 없어요.',"This product's tasks and repair history are deleted too, and it can't be undone."],
+[' 파일과 읽어 둔 글자가 지워져요.',' file and its read text will be deleted.'],['파일을 지웠어요','File deleted'],['삭제했어요','Deleted'],['등록했어요','Added'],
+['추출 결과 확인','Check extracted info'],['QR에서 읽은 내용 확인','Check info read from QR'],['직접 입력','Enter manually'],
+['제품명이나 모델명을 넣어 주세요','Enter a product name or model'],['영문, 숫자, - / . 만 쓸 수 있어요','Letters, numbers, - / . only'],['2021-03처럼 적어 주세요','Write like 2021-03'],
+['1990년 이후로 적어 주세요','Use 1990 or later'],['제조연월이 오늘보다 뒤예요','Date is in the future'],['구매일은 오늘보다 뒤일 수 없어요','Purchase date cannot be in the future'],
+['구매일이 제조연월보다 앞서요','Purchase date is before manufacture'],['숫자를 넣어 주세요','Enter a number'],
+['제품명','Product name'],['브랜드','Brand'],['모델명','Model'],['제조번호','Serial no.'],['제조연월','Made (YYYY-MM)'],['구매일','Purchase date'],['놓은 곳','Location'],
+['품질보증(년)','Quality warranty (yrs)'],['부품보유(년)','Parts availability (yrs)'],['예: 세탁기','e.g. Washer'],['예: 삼성전자','e.g. Samsung'],['명판의 MODEL','MODEL on nameplate'],
+['영수증 사진으로 구매일 넣기','Fill purchase date from receipt photo'],['명판 글자를 읽는 중…','Reading the nameplate…'],['찍은 가전제품 명판 사진','Photo of the appliance nameplate'],['명판 사진','Nameplate photo'],
+['이 화면에서는 사진 읽기를 쓸 수 없어요. 아래에 직접 입력해 주세요.',"Photo reading isn't available here. Please enter it below."],
+['사진을 읽지 못했어요. 다시 찍거나 직접 입력해 주세요.',"Couldn't read the photo. Retake it or enter it manually."],
+['에러 코드가 떠요','An error code appears'],['이상한 소리가 나요','It makes a strange noise'],['청소는 어떻게 해요?','How do I clean it?'],['냄새가 나요','It smells bad'],
+['등록한 설명서를 보고 답해요.','Answers use your registered manual.'],['설명서를 등록하면 쪽수와 함께 답해요.','Register a manual to get answers with page numbers.'],
+['질문 보내기','Send question'],['이번 달 질문을 모두 썼어요',"You've used all your questions this month"],['생각하는 중…','Thinking…'],
+['사용설명서 기반 · 쪽수는 등록한 설명서 기준','Based on your manual · page numbers follow the registered manual'],['일반 안내 · 설명서를 등록하면 쪽수와 함께 답해요','General guidance · Register a manual to get page numbers'],
+['해결되지 않나요?','Not solved?'],['부품보유기간 안이에요.','Parts are still available.'],['서비스센터 찾기','Find a service center'],
+['이 화면에서는 AI 질문을 쓸 수 없어요.',"AI questions aren't available here."],['잠시 후 다시 물어봐 주세요.','Please ask again in a moment.'],['답을 받지 못했어요. 다시 시도해 주세요.',"Couldn't get an answer. Please try again."],['답을 만들지 못했어요. 다시 물어봐 주세요.',"Couldn't make an answer. Please ask again."],
+['QR 코드 읽기','Read QR code'],['카메라를 켜는 중…','Starting camera…'],['사진에서 읽기','Read from photo'],['QR 코드를 화면 가운데에 보여 주세요.','Show the QR code in the middle of the screen.'],
+['이 화면에서는 카메라를 쓸 수 없어요. 아래 "사진에서 읽기"를 눌러 주세요.','Camera isn\'t available here. Tap "Read from photo" below.'],['사진을 읽는 중…','Reading the photo…'],
+['QR 코드를 찾지 못했어요. QR가 크게 나오게 다시 찍어 주세요.',"Couldn't find a QR code. Retake it with the QR large in the frame."],['카메라 화면','Camera view'],
+['설명서로 받기','Save as manual'],['어느 제품의 설명서예요?','Which product is this manual for?'],['제품을 골라 주세요','Choose a product'],
+['PDF나 글자 파일(txt, md, csv, html)만 받을 수 있어요','Only PDF or text files (txt, md, csv, html) are accepted'],['먼저 제품을 등록해 주세요','Register a product first'],
+['설명서를 읽는 중…','Reading the manual…'],['파일은 저장하지 못했고 글자만 담았어요',"Couldn't save the file; kept only the text"],['이 화면에서는 파일을 저장할 수 없어요',"Files can't be saved here"],
+['파일은 저장했지만 글자를 읽지 못해 AI는 참고하지 못해요',"File saved, but its text couldn't be read so the AI can't use it"],[' (스캔한 PDF일 수 있어요)',' (it may be a scanned PDF)'],
+[' (PDF 읽기 부품을 불러오지 못했어요)'," (couldn't load the PDF reader)"],[' (글자를 읽지 못했어요)'," (couldn't read the text)"],
+['저장된 파일을 찾지 못했어요',"Couldn't find the saved file"],['파일을 열지 못했어요',"Couldn't open the file"],
+['날짜를 읽지 못했어요. 직접 골라 주세요',"Couldn't read the date. Pick it manually"],['영수증을 읽는 중…','Reading the receipt…'],['이 화면에서는 영수증을 읽을 수 없어요. 직접 골라 주세요',"Can't read receipts here. Pick the date manually"],
+['영수증 사진 고르기','Choose receipt photo'],['명판 사진 고르기','Choose nameplate photo'],['QR 코드 사진 고르기','Choose QR code photo'],['내려받은 설명서 파일 고르기','Choose downloaded manual file'],
+['품질보증 만료','Quality warranty expires'],['품질보증','Quality warranty'],['모델명','Model'],['설명서 링크','Manual link'],
+['세제함·필터','Detergent drawer & filter'],['시스템에어컨','Ceiling A/C'],['에어컨','A/C'],['세탁기','Washer'],['건조기','Dryer'],['냉장고','Refrigerator'],['정수기','Water purifier'],['청소기','Vacuum'],['전자레인지','Microwave'],['필터','Filter'],
+['삼성전자','Samsung'],['LG전자','LG'],['코웨이','Coway'],['다음 ','Next '],[' 읽었어요',' read'],
+['청소','cleaning'],['교체','replacement'],['한국어','한국어']
+];
+SUBS.sort(function(a,b){return b[0].length-a[0].length});
+function tr(s){
+  if(!HAN.test(s))return s;
+  var t=s.trim();
+  if(t&&Object.prototype.hasOwnProperty.call(EXACT,t))return s.replace(t,EXACT[t]);
+  var o=s;
+  RX.forEach(function(p){o=o.replace(p[0],p[1])});
+  SUBS.forEach(function(p){if(o.indexOf(p[0])>=0)o=o.split(p[0]).join(p[1])});
+  return o;
+}
+var SKIP='[data-keep],[data-ai],[data-user],.u,script,style,textarea';
+var ATTR=['placeholder','aria-label','title','alt'];
+function fixAttrs(e){
+  if(e.closest&&e.closest('[data-keep]'))return;
+  ATTR.forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v&&HAN.test(v)){var r=tr(v);if(r!==v)e.setAttribute(a,r)}});
+}
+function walk(root){
+  if(!root)return;
+  if(root.nodeType===3){var p=root.parentNode;if(p&&p.closest&&p.closest(SKIP))return;var v=root.nodeValue;if(HAN.test(v)){var r=tr(v);if(r!==v)root.nodeValue=r}return}
+  if(root.nodeType!==1)return;
+  if(root.closest&&root.closest(SKIP))return;
+  fixAttrs(root);
+  var kids=root.childNodes;for(var i=0;i<kids.length;i++)walk(kids[i]);
+}
+var mo=null;
+function observe(){if(mo)mo.observe(document.body,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:ATTR})}
+function start(){
+  mo=new MutationObserver(function(ms){
+    mo.disconnect();
+    ms.forEach(function(m){
+      if(m.type==='childList')m.addedNodes.forEach(walk);
+      else if(m.type==='characterData')walk(m.target);
+      else if(m.type==='attributes')fixAttrs(m.target);
+    });
+    observe();
+  });
+  observe();
+}
+window.I18N={
+  lang:function(){return LANG},
+  set:function(l){
+    LANG=l==='en'?'en':'ko';
+    document.documentElement.lang=LANG;
+    if(LANG==='en'){if(!mo)start();else observe();walk(document.body)}
+    else if(mo)mo.disconnect();
+  },
+  tr:tr
+};
+})();
+
+</script>
+<script>
+(function(){
+var KEY='home-appliance-v1';
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* ---------- 날짜 ---------- */
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function pd(s){if(!s)return null;var p=String(s).split('-');var d=new Date(+p[0],(+p[1]||1)-1,+p[2]||1);return isNaN(d)?null:d}
+function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function addMonths(d,n){var x=new Date(d);var day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);var last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return x}
+function daysLeft(s){var d=pd(s);return d?Math.round((d-today())/864e5):null}
+function kdate(s){var d=pd(s);return d?(d.getMonth()+1)+'월 '+d.getDate()+'일':''}
+function ym(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+/* ---------- 데이터 ---------- */
+var S=null;
+function seed(){
+  var t=today();
+  var ac=addMonths(addDays(t,30),-12);
+  return {items:[
+    {id:'s1',sample:1,name:'세탁기',room:'세탁실',kind:'washer',brand:'삼성전자',model:'WF21T6500KV',serial:'',mfg:'2021-03',purchase:'2021-04-02',wy:1,py:7,manualUrl:'',manualText:'',cons:[{id:'c1',name:'세제함·필터',verb:'청소',every:1,next:ymd(addDays(t,5))}],repairs:[]},
+    {id:'s2',sample:1,name:'냉장고',room:'주방',kind:'fridge',brand:'LG전자',model:'M873GBB031',serial:'',mfg:'2022-08',purchase:'2022-09-10',wy:1,py:7,manualUrl:'',manualText:'',cons:[],repairs:[]},
+    {id:'s3',sample:1,name:'시스템에어컨',room:'거실',kind:'aircon',brand:'삼성전자',model:'AR60B9150',serial:'',mfg:ym(ac),purchase:ymd(ac),wy:1,py:7,manualUrl:'',manualText:'',cons:[{id:'c2',name:'필터',verb:'청소',every:1,next:ymd(addDays(t,20))}],repairs:[]},
+    {id:'s4',sample:1,name:'정수기',room:'주방',kind:'water',brand:'코웨이',model:'CHP-7210N',serial:'',mfg:'2023-05',purchase:'2023-06-01',wy:1,py:7,manualUrl:'',manualText:'',cons:[{id:'c3',name:'필터',verb:'교체',every:6,next:ymd(addDays(t,5))}],repairs:[]}
+  ],used:{ym:ym(today()),n:0},hideNote:false,chats:{}};
+}
+function load(){try{var r=localStorage.getItem(KEY);if(r){S=JSON.parse(r)}}catch(e){}
+  if(!S||!S.items)S=seed();
+  if(!S.used)S.used={ym:ym(today()),n:0};
+  if(!S.chats)S.chats={};
+  if(S.lang!=='en')S.lang='ko';
+  if(S.used.ym!==ym(today()))S.used={ym:ym(today()),n:0};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function item(id){return S.items.filter(function(i){return i.id===id})[0]}
+var FREE=10;
+/* ---------- 보증 계산 ---------- */
+function warranty(it){
+  var base=pd(it.purchase)||pd(it.mfg);
+  var out={q:null,p:null};
+  if(base&&it.wy){out.q=span(base,addMonths(base,12*it.wy))}
+  var ms=pd(it.mfg)||base;
+  if(ms&&it.py){out.p=span(ms,addMonths(ms,12*it.py))}
+  return out;
+}
+function span(a,b){var tot=b-a,now=today()-a;var pct=Math.max(0,Math.min(100,now/tot*100));return {end:b,pct:pct,active:today()<=b,left:Math.round((b-today())/864e5)}}
+/* ---------- 알림 ---------- */
+function alerts(max){
+  var out=[];
+  S.items.forEach(function(it){
+    (it.cons||[]).forEach(function(c){var dl=daysLeft(c.next);if(dl!==null&&dl<=max)out.push({dl:dl,t:it.name+' '+c.name+' '+(c.verb||'교체')})});
+    var w=warranty(it);
+    if(w.q&&w.q.active&&w.q.left<=max*2)out.push({dl:w.q.left,t:it.name+' 품질보증 만료'});
+  });
+  out.sort(function(a,b){return a.dl-b.dl});return out;
+}
+function dtxt(d){return d<0?Math.abs(d)+'일 지남':d===0?'오늘':d+'일 남음'}
+/* ---------- 아이콘 (그림은 모두 장식이라 읽어 주지 않고, 옆 글자가 설명해요) ---------- */
+var P={all:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',living:'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3zM6 19v1M18 19v1"/>',kitchen:'<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 10h2M19 10h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.5"/>',door:'<path d="M6 21V4h12v17M4 21h16"/><circle cx="14.5" cy="12.5" r=".8"/>',dots:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',washer:'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M7 6.5h2"/>',fridge:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6.5v1.5M9 13v2.5"/>',aircon:'<rect x="3" y="5" width="18" height="8" rx="2.5"/><path d="M7 17c0 2 2 2 2 4M12 17c0 2 2 2 2 4M17 17c0 2 2 2 2 4"/>',water:'<path d="M12 3c3.5 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11z"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',vac:'<circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="2"/>',other:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6"/>'};
+function svg(p,s,sw){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+p+'</svg>'}
+function ic(k,s){return svg(P[k]||P.other,s)}
+var I={dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2M14 18h2M18 18h2v2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',bell:'<path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20h4"/>',back:'<path d="M15 5l-7 7 7 7"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',nodoc:'<path d="M7 3h7l4 4v14H7z"/><path d="M4 4l16 16"/>',book:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',spray:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/>',wrench:'<path d="M14.5 6.5a4 4 0 0 0 4.8 4.8l-9 9a2 2 0 0 1-3-3zM14.5 6.5l-2-2"/>',plus:'<path d="M12 5v14M5 12h14"/>',chat:'<path d="M5 5h14v10H10l-4 4v-4H5z"/>',up:'<path d="M12 19V6M6 12l6-6 6 6"/>'};
+function ii(k,s,sw){return svg(I[k],s,sw)}
+/* ---------- 상태 ---------- */
+var V={name:'home'},filter='전체',F=null;
+var $app=$('#app');
+function toast(t){var e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(function(){e.style.opacity=0},2600)}
+function go(v){V=v;render();window.scrollTo(0,0);$app.scrollTop=0}
+function render(){
+  if(V.name==='home')home();else if(V.name==='form')form();else if(V.name==='detail')detail();else if(V.name==='chat')chat();
+}
+/* ---------- 위 메뉴(햄버거) ---------- */
+function burger(){return '<button class="ib" data-a="menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu">'+ii('menu',24)+'</button>'}
+function menuHtml(){
+  var has=S.items.some(function(i){return i.sample});
+  return '<nav id="menu" hidden aria-label="메뉴"><button data-a="home">홈</button><button data-a="manualnew">사진 없이 직접 입력</button>'+(has?'<button data-a="clearsample">예시 제품 지우기</button>':'')+'</nav>';
+}
+function closeMenu(){var m=$('#menu'),b=$('[data-a=menu]');if(m)m.hidden=true;if(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','메뉴 열기')}}
+function toggleMenu(){var m=$('#menu'),b=$('[data-a=menu]');if(!m)return;var open=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');b.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');if(open){var f=$('button',m);if(f)f.focus()}}
+/* ---------- 홈 ---------- */
+var ROOMS=[['전체','all'],['거실','living'],['주방','kitchen'],['세탁실','washer'],['안방','bed'],['방1','door'],['방2','door'],['기타','dots']];
+function home(){
+  var rooms=ROOMS.slice();
+  S.items.forEach(function(i){if(!rooms.some(function(r){return r[0]===i.room}))rooms.splice(rooms.length-1,0,[i.room,'dots'])});
+  if(!rooms.some(function(r){return r[0]===filter}))filter='전체';
+  var al=alerts(30),list=S.items.filter(function(i){return filter==='전체'||i.room===filter});
+  var h='<div class="pad home"><div class="top">'+burger()+'<h1>Manual Guide</h1><div class="lang" role="group" aria-label="언어 선택 / Language" data-keep data-pos="'+S.lang+'"><button data-a="lang" data-v="ko" aria-label="한국어" aria-pressed="'+(S.lang==='ko')+'">KO</button><button data-a="lang" data-v="en" aria-label="English" aria-pressed="'+(S.lang==='en')+'">EN</button></div></div>'+menuHtml()+'<button class="hdrbtn" data-a="getfile">'+ii('dl',20)+' 파일받기</button>';
+  if(al.length){var f0=al[0],hb=al.length>1;h+='<'+(hb?'button data-a="bell" aria-label="다가오는 일 '+al.length+'건 모두 보기"':'div')+' class="alert hero"><div class="big">'+esc(f0.t)+'</div><div class="when">'+dtxt(f0.dl)+(hb?' · 외 '+(al.length-1)+'건 보기 ›':'')+'</div></'+(hb?'button':'div')+'>'}
+  else h+='<div class="alert none">30일 안에 할 일이 없어요</div>';
+  h+='<div class="listcol">';
+  if(!list.length)h+='<div class="empty">'+(filter==='전체'?'아직 등록한 제품이 없어요.<br>아래 버튼으로 첫 제품을 등록해 보세요.':esc(filter)+'에는 제품이 없어요.')+'</div>';
+  list.forEach(function(it){h+='<button class="li" data-a="open" data-id="'+it.id+'"><span><div class="n">'+esc(it.name)+'</div><div class="m">'+esc((it.brand+' '+it.model).trim())+'</div></span></button>'});
+  h+='</div><nav class="rail" aria-label="방 고르기">'+rooms.map(function(r){return '<button class="rb'+(r[0]===filter?' on':'')+'" aria-pressed="'+(r[0]===filter)+'" data-a="filter" data-v="'+esc(r[0])+'">'+ic(r[1],24)+'<span>'+esc(r[0])+'</span></button>'}).join('')+'</nav>';
+  h+='<button class="btn" data-a="scan">'+ii('cam',20)+' 명판 찍어서 등록</button>';
+  h+='<button class="btn out" data-a="qr">'+ii('qr',20)+' QR 코드로 등록</button>';
+  h+='</div>';
+  $app.innerHTML=h;
+}
+/* ---------- 이미지 ---------- */
+function shrink(file,max,q){return new Promise(function(res,rej){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height));var c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    c.toBlob(function(b){b?res({blob:b,url:c.toDataURL('image/jpeg',.7)}):rej(new Error('img'))},'image/jpeg',q||.85)};
+  im.onerror=function(){URL.revokeObjectURL(url);rej(new Error('img'))};im.src=url})}
+var smp=null;
+function getSample(){
+  if(typeof claude==='undefined'||!claude.use)return Promise.resolve(null);
+  return claude.use('sample').then(function(s){smp=s;return s}).catch(function(){return null})}
+function readPlate(file){
+  return shrink(file,1400).then(function(im){
+    F.img=im.url;F.loading=true;render();
+    return getSample().then(function(s){
+      if(!s)throw new Error('nosample');
+      return Promise.resolve(s.limits?s.limits():{images:true}).then(function(l){
+        if(l&&l.images===false)throw new Error('noimg');
+        var prompt='사진은 가전제품 명판(스티커)이야. 보이는 글자만 읽어서 JSON 하나로 답해. 키: product(제품 종류, 한국어 예: 세탁기), brand(한국어 브랜드명, 예: 삼성전자), model(모델명), serial(제조번호), mfg(제조연월 YYYY-MM, 모르면 빈 문자열), unsure(글자가 흐리거나 확실하지 않은 키 이름 배열). 읽을 수 없는 값은 빈 문자열. 추측해서 채우지 마.';
+        return s.json(prompt,{images:[im.blob],cache:false})})})
+  }).then(function(r){
+    r=r||{};var u=Array.isArray(r.unsure)?r.unsure:[];
+    F.d.name=r.product||'';F.d.brand=r.brand||'';F.d.model=r.model||'';F.d.serial=r.serial||'';F.d.mfg=/^\d{4}-\d{2}$/.test(r.mfg||'')?r.mfg:'';
+    F.unsure={};u.forEach(function(k){F.unsure[k==='product'?'name':k]=1});
+    if(!F.d.mfg)F.unsure.mfg=1;
+    F.d.room=guessRoom(F.d.name);F.d.kind=guessKind(F.d.name);F.loading=false;F.err='';
+  }).catch(function(e){F.loading=false;F.err=(e&&(e.message==='nosample'||e.message==='noimg'))?'이 화면에서는 사진 읽기를 쓸 수 없어요. 아래에 직접 입력해 주세요.':'사진을 읽지 못했어요. 다시 찍거나 직접 입력해 주세요.'}).then(function(){if(V.name==='form')render()})
+}
+function guessKind(n){n=n||'';if(/세탁|건조/.test(n))return'washer';if(/냉장|냉동|김치/.test(n))return'fridge';if(/에어컨|냉방/.test(n))return'aircon';if(/정수|비데/.test(n))return'water';if(/TV|티비|텔레비/i.test(n))return'tv';if(/청소기/.test(n))return'vac';return'other'}
+function guessRoom(n){var k=guessKind(n);return k==='washer'?'세탁실':k==='fridge'||k==='water'?'주방':'거실'}
+/* ---------- 입력 검사 규칙 ---------- */
+function numRule(v){v=String(v==null?'':v).trim();if(v==='')return'숫자를 넣어 주세요';if(!/^\d+$/.test(v)||+v>20)return'0에서 20 사이 숫자로 적어 주세요';return''}
+var R={
+  name:function(v,d){if(!v.trim()&&!String(d.model||'').trim())return'제품명이나 모델명을 넣어 주세요';if(v.length>30)return'30자 이내로 적어 주세요';return''},
+  brand:function(v){return v.length>30?'30자 이내로 적어 주세요':''},
+  model:function(v){if(v.length>40)return'40자 이내로 적어 주세요';if(!/^[A-Za-z0-9\-_\/. ]*$/.test(v))return'영문, 숫자, - / . 만 쓸 수 있어요';return''},
+  serial:function(v){return v.length>40?'40자 이내로 적어 주세요':''},
+  mfg:function(v){if(!v)return'';if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v))return'2021-03처럼 적어 주세요';if(+v.slice(0,4)<1990)return'1990년 이후로 적어 주세요';if(pd(v)>today())return'제조연월이 오늘보다 뒤예요';return''},
+  purchase:function(v,d){if(!v)return'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!pd(v))return'날짜 모양이 맞지 않아요';if(pd(v)>today())return'구매일은 오늘보다 뒤일 수 없어요';if(/^\d{4}-\d{2}$/.test(d.mfg||'')&&pd(v)<pd(d.mfg))return'구매일이 제조연월보다 앞서요';return''},
+  wy:numRule,py:numRule
+};
+var DEP={model:['name'],name:['model'],mfg:['purchase']};
+function setErr(box,input,msg){var e=$('.err',box);if(e)e.textContent=msg||'';if(input){if(msg)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid')}box.classList.toggle('bad',!!msg)}
+function checkMain(k){var inp=$('#f_'+k),box=inp&&inp.closest('.fr');if(!inp)return'';var msg=R[k](String(F.d[k]==null?'':F.d[k]),F.d);setErr(box,inp,msg);return msg}
+/* ---------- 등록/수정 폼 ---------- */
+function newF(mode,it){
+  F={mode:mode,id:it&&it.id,img:'',loading:false,err:'',unsure:{},touched:{},d:it?JSON.parse(JSON.stringify(it)):{name:'',brand:'',model:'',serial:'',mfg:'',purchase:'',room:'거실',kind:'other',wy:1,py:7}};
+}
+function form(){
+  var d=F.d,h='<div class="pad"><div class="top"><div class="t"><button class="ib" data-a="formback" aria-label="뒤로">'+ii('back',24)+'</button><h1 style="font-size:18px">'+(F.mode==='edit'?'정보 수정':F.mode==='scan'?'추출 결과 확인':F.qr?'QR에서 읽은 내용 확인':'직접 입력')+'</h1></div></div>';
+  if(F.mode==='scan'){
+    h+='<div class="plate">'+(F.img?'<img src="'+F.img+'" alt="찍은 가전제품 명판 사진">':'명판 사진')+'</div>';
+    if(F.loading)h+='<p class="note" style="text-align:center" role="status"><span class="spin"></span>명판 글자를 읽는 중…</p>';
+  }
+  if(F.qr)h+='<div class="alert" role="status">'+esc(F.qr)+'</div>';
+  if(F.err)h+='<div class="alert" role="alert">'+esc(F.err)+'</div>';
+  function row(k,l,ph,type,req){var v=d[k]==null?'':d[k],w=F.unsure[k]||(req&&!v);var st=w?'확인 필요':'';
+    return '<div class="fr" data-row="'+k+'"><div class="row'+(w?' warn':'')+'"><label for="f_'+k+'">'+l+'</label><input id="f_'+k+'" data-f="'+k+'" type="'+(type||'text')+'" value="'+esc(v)+'" placeholder="'+ph+'" aria-describedby="e_'+k+'"'+(F.loading?' disabled':'')+'><span class="st">'+st+'</span></div><div class="err" id="e_'+k+'" aria-live="polite"></div></div>'}
+  h+=row('name','제품명','예: 세탁기','text',1)+row('brand','브랜드','예: 삼성전자')+row('model','모델명','명판의 MODEL','text',1)+row('serial','제조번호','선택')+row('mfg','제조연월','2021-03','month');
+  h+=row('purchase','구매일','','date');
+  h+='<div class="center"><button class="link" data-a="receipt">영수증 사진으로 구매일 넣기</button></div>';
+  var rooms=['거실','주방','세탁실','안방','방1','방2','기타'];if(rooms.indexOf(d.room)<0)rooms.push(d.room);
+  h+='<div class="fr"><div class="row"><label for="f_room">놓은 곳</label><select id="f_room" data-f="room">'+rooms.map(function(r){return '<option'+(r===d.room?' selected':'')+'>'+esc(r)+'</option>'}).join('')+'</select></div></div>';
+  h+=row('wy','품질보증(년)','1','number')+row('py','부품보유(년)','7','number');
+  h+='<button class="btn" data-a="saveform"'+(F.loading?' disabled':'')+'>저장</button></div>';
+  $app.innerHTML=h;
+  Object.keys(F.touched).forEach(function(k){if(F.touched[k])checkMain(k)});
+}
+/* ---------- 상세 ---------- */
+function detail(){
+  var it=item(V.id);if(!it){go({name:'home'});return}
+  var w=warranty(it),h='<div class="pad"><div class="top">'+burger()+'<h1>'+esc(it.name)+'</h1></div>'+menuHtml();
+  var md=pd(it.mfg);
+  h+='<div style="color:var(--sub);margin-bottom:4px">'+esc((it.brand+' '+it.model).trim())+(md?' · '+md.getFullYear()+'년 '+(md.getMonth()+1)+'월 제조':'')+'</div>';
+  var head;
+  function lt(x){return x.left>90?Math.round(x.left/30)+'개월 남음':x.left+'일 남음'}
+  if(w.q&&w.q.active)head='품질보증 '+lt(w.q);
+  else if(w.p&&w.p.active)head='품질보증은 끝났어요';
+  else if(w.q||w.p)head='보증이 모두 끝났어요';
+  else head='보증 기간을 알 수 없어요';
+  h+='<div class="card"><div class="big">'+head+'</div>';
+  function wb(l,x,suffix){if(!x)return '';var e=x.end;return '<div class="wl"><span>'+l+'</span><span class="e'+(x.active?' ok':'')+'">'+e.getFullYear()+'-'+pad(e.getMonth()+1)+(x.active?suffix:' 만료')+'</span></div><div class="bar'+(x.active?'':' off')+'" role="img" aria-label="'+l+' '+Math.round(x.pct)+'% 지났어요"><i style="width:'+x.pct+'%"></i></div>'}
+  h+=wb('품질보증 '+it.wy+'년',w.q,'까지')+wb('부품보유 '+it.py+'년',w.p,'까지');
+  if(!w.q&&!w.p)h+='<div style="color:var(--sub)">정보 수정에서 구매일을 넣어 주세요.</div>';
+  h+='</div>';
+  var has=it.manualUrl||it.manualText||it.manualFile;
+  h+='<div class="sec"><span class="tx"><b>사용설명서</b><span>'+(has?(it.manualUrl?'링크 저장됨':'')+(it.manualUrl&&it.manualText?' · ':'')+(it.manualText?'내용 붙여넣음 (AI가 참고해요)':''):'아직 없어요. 링크나 내용을 넣어 두세요')+'</span></span>'+(it.manualUrl&&/^https:\/\//.test(it.manualUrl)?'<a class="sm" href="'+esc(it.manualUrl)+'" target="_blank" rel="noopener">열기</a>':'')+'<button class="sm" data-a="manual">'+(has?'수정':'등록')+'</button></div>';
+  if(it.manualFile){var mf=it.manualFile;h+='<div class="sec"><span class="tx"><b>받은 파일</b><span><span data-user>'+esc(mf.name)+'</span> · '+fmtSize(mf.size)+(mf.hasText?' · '+mf.n+(mf.pdf?'쪽':'덩어리')+' 읽음':' · 글자 못 읽음')+'</span></span><button class="sm" data-a="openfile">열기</button><button class="sm" data-a="delfile" aria-label="받은 파일 삭제">삭제</button></div>'}
+  (it.cons||[]).forEach(function(c){var dl=daysLeft(c.next);
+    h+='<div class="sec"><span class="tx"><b>'+esc(c.name)+' '+esc(c.verb||'교체')+'</b><span>'+c.every+'개월마다 · 다음 '+esc(kdate(c.next))+(dl!==null&&dl<=30?' ('+dtxt(dl)+')':'')+'</span></span><button class="sm" data-a="done" data-c="'+c.id+'" aria-label="'+esc(c.name+' '+(c.verb||'교체')+' 했어요')+'">했어요</button><button class="sm" data-a="delcons" data-c="'+c.id+'" aria-label="'+esc(c.name)+' 일정 삭제">삭제</button></div>'});
+  h+='<div class="sec"><span class="tx"><button class="link" data-a="addcons" style="padding-left:0">+ 소모품·청소 일정 추가</button></span></div>';
+  h+='<div class="sec" style="align-items:flex-start"><span class="tx"><b>수리 이력</b>'+((it.repairs||[]).length?it.repairs.map(function(r){return '<span style="display:block;margin-top:3px;color:var(--ink)">'+esc(kdate(r.date)||r.date)+' · <span data-user>'+esc(r.memo)+'</span></span>'}).join(''):'<span>없음</span>')+'</span><button class="ib" data-a="addrep" aria-label="수리 이력 추가">'+ii('plus',22)+'</button></div>';
+  h+='<button class="btn" data-a="ask">'+ii('chat',20)+' 이 제품에 질문하기</button>';
+  h+='<div class="center" style="margin-top:10px;gap:12px"><button class="link" data-a="edit">정보 수정</button><button class="link red" data-a="del">삭제</button></div></div>';
+  $app.innerHTML=h;
+}
+/* ---------- 팝업(시트): 칸마다 이름표, 입력하는 순간 검사 ---------- */
+function sheet(title,fields,ok,fn,extra,opt){
+  opt=opt||{};
+  var o=document.createElement('div');o.className='ov';
+  var h='<div class="sh" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2>'+esc(title)+'</h2>'+(extra||'');
+  fields.forEach(function(f){var id='sf_'+f.k;
+    h+='<div class="fld" data-k="'+f.k+'"><label for="'+id+'">'+esc(f.l)+'</label>'+(f.t==='select'?'<select id="'+id+'" name="'+f.k+'" aria-describedby="se_'+f.k+'">'+f.opts.map(function(op){return '<option value="'+esc(op[0])+'"'+(op[0]===f.v?' selected':'')+'>'+esc(op[1])+'</option>'}).join('')+'</select>':f.t==='area'?'<textarea id="'+id+'" name="'+f.k+'" placeholder="'+esc(f.ph||'')+'" aria-describedby="se_'+f.k+'">'+esc(f.v||'')+'</textarea>':'<input id="'+id+'" name="'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(f.v||'')+'" placeholder="'+esc(f.ph||'')+'" aria-describedby="se_'+f.k+'">')+'<div class="err" id="se_'+f.k+'" aria-live="polite"></div></div>'});
+  if(opt.qrField)h+='<button class="btn ghost" data-qr>QR 코드로 링크 읽기</button>';
+  h+='<button class="btn out'+(opt.danger?' danger':'')+'" data-ok>'+esc(ok)+'</button>'+(opt.noCancel?'':'<button class="btn ghost" data-no>취소</button>')+'</div>';
+  o.innerHTML=h;document.body.appendChild(o);
+  function vals(){var v={};fields.forEach(function(f){v[f.k]=$('[name='+f.k+']',o).value.trim()});return v}
+  function chk(f){var box=$('[data-k='+f.k+']',o),inp=$('[name='+f.k+']',o),m=f.rule?f.rule(inp.value.trim(),vals()):'';setErr(box,inp,m);return m}
+  function close(){o.remove()}
+  o.close=close;
+  o.addEventListener('input',function(e){var k=e.target.name;fields.forEach(function(f){if(f.k===k)chk(f)})});
+  o.addEventListener('click',function(e){
+    if(e.target===o||e.target.closest('[data-no]'))close();
+    else if(e.target.closest('[data-qr]')){scanQR(function(t){var f=fields.filter(function(x){return x.k===opt.qrField})[0],inp=$('[name='+opt.qrField+']',o);if(inp&&f){inp.value=t;chk(f)}})}
+    else if(e.target.closest('[data-ok]')){var bad=null;fields.forEach(function(f){if(chk(f)&&!bad)bad=f});if(bad){$('[name='+bad.k+']',o).focus();return}if(fn(vals())!==false)close()}});
+  var fi=$('input,textarea,select',o);(fi||$('[data-ok]',o)).focus();
+}
+/* ---------- 채팅 ---------- */
+var C={busy:false};
+function remain(){return Math.max(0,FREE-S.used.n)}
+function chat(){
+  var it=item(V.id);if(!it){go({name:'home'});return}
+  var msgs=S.chats[it.id]||[];
+  var h='<div class="chat"><div class="pad" style="padding-bottom:6px"><div class="top" style="margin:0"><div class="t"><button class="ib" data-a="back2" aria-label="뒤로">'+ii('back',24)+'</button><h1 style="font-size:18px">'+esc(it.name)+'에 질문</h1></div><span class="r" id="rem">남은 질문 '+remain()+'/'+FREE+'</span></div></div><div class="msgs" id="msgs" role="log" aria-live="polite"></div>'
+   +'<div class="qe"><div class="err" id="qe" aria-live="polite"></div></div><div class="inp" id="inp"><label for="q" class="sr">'+esc(it.name)+'에 대한 질문</label><input id="q" placeholder="'+esc(it.name)+'에 대해 물어보기" autocomplete="off" aria-describedby="qe"><button class="send" data-a="send" aria-label="질문 보내기" id="sendb">'+ii('up',22,2.2)+'</button></div></div>';
+  $app.innerHTML=h;
+  var box=$('#msgs');
+  if(!msgs.length){var s=document.createElement('div');s.innerHTML='<p class="note" style="margin:0 0 10px">'+esc(it.model||it.name)+'에 대해 궁금한 걸 물어보세요.</p><div class="sug">'+['에러 코드가 떠요','이상한 소리가 나요','청소는 어떻게 해요?','냄새가 나요'].map(function(x){return '<button data-a="sug" data-v="'+x+'">'+x+'</button>'}).join('')+'</div>';box.appendChild(s)}
+  msgs.forEach(function(m){addBubble(m.r,m.t,m.s)});
+  if(msgs.length)tail(it);
+  box.scrollTop=box.scrollHeight;
+  var q=$('#q');
+  q.addEventListener('input',function(){qCheck()});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send()}});
+}
+function qCheck(){var q=$('#q'),m=q.value.length>500?'질문은 500자 이내로 적어 주세요':'';$('#qe').textContent=m;$('#inp').classList.toggle('bad',!!m);if(m)q.setAttribute('aria-invalid','true');else q.removeAttribute('aria-invalid');return m}
+function fillText(el,t){el.textContent='';t.split(/(\(p\.\s?\d+[^)]*\))/).forEach(function(p){var m=p.match(/^\(p\.\s?(\d+)[^)]*\)$/);if(m){var s=document.createElement('span');s.className='pill';s.textContent='p.'+m[1];el.appendChild(s)}else if(p)el.appendChild(document.createTextNode(p))})}
+function addBubble(r,t,src){var box=$('#msgs'),e=document.createElement('div');e.className=r==='u'?'u':'a';if(r==='u')e.textContent=t;else{if(t)e.setAttribute('data-ai','1');fillText(e,t)}box.appendChild(e);
+  if(r==='a'&&src){var s=document.createElement('div');s.className='src';s.textContent=src==='manual'?'사용설명서 기반 · 쪽수는 등록한 설명서 기준':'일반 안내 · 설명서를 등록하면 쪽수와 함께 답해요';box.appendChild(s)}
+  box.scrollTop=box.scrollHeight;return e}
+function tail(it){var box=$('#msgs'),old=$('#tail');if(old)old.remove();var d=document.createElement('div');d.id='tail';d.style.color='var(--sub)';
+  var w=warranty(it);var inParts=w.p&&w.p.active;
+  d.innerHTML='해결되지 않나요? '+(inParts?'부품보유기간 안이에요. ':'')+'<a class="link" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent((it.brand||'')+(I18N.lang()==='en'?' service center':' 서비스센터'))+'" style="padding:0">서비스센터 찾기</a>';box.appendChild(d);box.scrollTop=box.scrollHeight}
+function send(txt){
+  var it=item(V.id),q=$('#q');var text=(txt||q.value).trim();if(!text||C.busy)return;
+  if(txt)q.value=txt;if(qCheck()){q.focus();return}
+  if(remain()<=0){$('#qe').textContent='이번 달 질문을 모두 썼어요';return}
+  C.busy=true;q.value='';var sg=$('.sug');if(sg)sg.parentNode.remove();
+  var hist=S.chats[it.id]=S.chats[it.id]||[];
+  addBubble('u',text);var ans=addBubble('a','');ans.innerHTML='<span class="spin"></span>생각하는 중…';
+  var hasM=false;
+  var recent=hist.slice(-6).map(function(m){return (m.r==='u'?'사용자: ':'도우미: ')+m.t}).join('\n');
+  var prompt='',mk=function(ctx){hasM=!!ctx;return '너는 가전제품 사용 도우미야. 초등학생도 알아듣게 쉬운 한국어로, 6줄 이내로 짧게 답해. 어려운 말은 쉽게 풀어서 써.\n제품: '+(it.brand||'')+' '+(it.model||'')+' ('+it.name+')'+(it.mfg?', '+it.mfg+' 제조':'')+'\n'
+   +(hasM?'아래는 사용자가 등록한 사용설명서에서 찾은 내용이야. 이 내용에 근거해서만 답하고, 근거가 된 문장 뒤에 (p.쪽수)를 붙여. 쪽수 표시가 없는 내용이면 쪽수는 붙이지 마. 내용에 답이 없으면 설명서에서 찾지 못했다고 말해.\n---\n'+ctx+'\n---\n':'설명서 내용은 없어. 이 제품 종류에 대해 알려진 일반적인 안내만 해. 모델별로 다를 수 있으면 그렇다고 말하고, 쪽수는 절대 지어내지 마.\n')
+   +(I18N.lang()==='en'?'IMPORTANT: Write the answer in simple English that a child could understand (these instructions are in Korean, but answer in English).\n':'')+'감전·가스·화재 위험이 있으면 직접 고치지 말고 서비스센터를 안내해.\n'+(recent?'앞선 대화:\n'+recent+'\n':'')+'질문: '+text+'\n답변:'};
+  buildCtx(it,text).then(function(ctx){prompt=mk(ctx);return getSample()}).then(function(s){
+    if(!s)throw {code:'none'};
+    return s(prompt,{cache:false,onText:function(o){ans.setAttribute('data-ai','1');fillText(ans,o.text);$('#msgs').scrollTop=$('#msgs').scrollHeight}})
+  }).then(function(r){
+    var t=(r&&r.text||'').trim()||'답을 만들지 못했어요. 다시 물어봐 주세요.';
+    ans.setAttribute('data-ai','1');fillText(ans,t);hist.push({r:'u',t:text});hist.push({r:'a',t:t,s:hasM?'manual':'general'});if(hist.length>40)S.chats[it.id]=hist.slice(-40);
+    S.used.n++;save();var rm=$('#rem');if(rm)rm.textContent='남은 질문 '+remain()+'/'+FREE;
+    var box=$('#msgs'),sr=document.createElement('div');sr.className='src';sr.textContent=hasM?'사용설명서 기반 · 쪽수는 등록한 설명서 기준':'일반 안내 · 설명서를 등록하면 쪽수와 함께 답해요';box.appendChild(sr);tail(it);
+  }).catch(function(e){
+    ans.textContent=(e&&e.code==='none')?'이 화면에서는 AI 질문을 쓸 수 없어요.':(e&&e.code==='rate_limited')?'잠시 후 다시 물어봐 주세요.':'답을 받지 못했어요. 다시 시도해 주세요.';
+  }).then(function(){C.busy=false});
+}
+/* ---------- QR 코드 읽기 ---------- */
+var JQ=null;
+function loadJsQR(){return new Promise(function(res){
+  if(window.jsQR)return res(window.jsQR);
+  if(!JQ)JQ=new Promise(function(r2){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';sc.onload=function(){r2(window.jsQR||null)};sc.onerror=function(){r2(null)};document.head.appendChild(sc)});
+  JQ.then(res)})}
+function decode(c){
+  var bd=Promise.resolve(null);
+  try{if(window.BarcodeDetector){bd=new BarcodeDetector({formats:['qr_code']}).detect(c).then(function(r){return r&&r[0]?r[0].rawValue:null}).catch(function(){return null})}}catch(e){}
+  return bd.then(function(t){if(t)return t;return loadJsQR().then(function(J){if(!J)return null;var d=c.getContext('2d').getImageData(0,0,c.width,c.height);var r=J(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});return r?r.data:null})})}
+function readPhoto(file){return new Promise(function(res){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){URL.revokeObjectURL(url);var sizes=[1600,900,500],i=0;
+    (function next(){if(i>=sizes.length)return res(null);var sc=Math.min(1,sizes[i++]/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);decode(c).then(function(t){t?res(t):next()})})()};
+  im.onerror=function(){URL.revokeObjectURL(url);res(null)};im.src=url})}
+function scanQR(cb){
+  var o=document.createElement('div');o.className='ov';
+  o.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-label="QR 코드 읽기"><h2>QR 코드 읽기</h2><video id="qv" playsinline muted aria-label="카메라 화면" style="display:none;width:100%;border-radius:12px;background:#000"></video><p class="note" id="qs" role="status" aria-live="polite" style="margin:8px 0 0">카메라를 켜는 중…</p><button class="btn out" data-pick>사진에서 읽기</button><button class="btn ghost" data-no>닫기</button></div>';
+  document.body.appendChild(o);
+  var vid=$('#qv',o),st=$('#qs',o),stream=null,alive=true,busy=false;
+  function close(){alive=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}o.remove()}
+  o.close=close;
+  function done(t){close();cb(t)}
+  o.addEventListener('click',function(e){
+    if(e.target===o||e.target.closest('[data-no]'))close();
+    else if(e.target.closest('[data-pick]')){pickFile('#qfile',function(f){st.textContent='사진을 읽는 중…';readPhoto(f).then(function(t){if(!alive)return;if(t)done(t);else st.textContent='QR 코드를 찾지 못했어요. QR가 크게 나오게 다시 찍어 주세요.'})})}});
+  var nocam='이 화면에서는 카메라를 쓸 수 없어요. 아래 "사진에서 읽기"를 눌러 주세요.';
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
+      if(!alive){s.getTracks().forEach(function(t){t.stop()});return}
+      stream=s;vid.srcObject=s;vid.style.display='block';st.textContent='QR 코드를 화면 가운데에 보여 주세요.';
+      var cv=document.createElement('canvas'),last=0;
+      function tick(ts){if(!alive)return;
+        if(!busy&&ts-last>250&&vid.videoWidth){last=ts;busy=true;var sc=Math.min(1,640/vid.videoWidth);cv.width=Math.round(vid.videoWidth*sc);cv.height=Math.round(vid.videoHeight*sc);cv.getContext('2d',{willReadFrequently:true}).drawImage(vid,0,0,cv.width,cv.height);decode(cv).then(function(t){busy=false;if(t&&alive)done(t)})}
+        requestAnimationFrame(tick)}
+      return vid.play().then(function(){requestAnimationFrame(tick)})
+    }).catch(function(){if(alive)st.textContent=nocam})
+  }else st.textContent=nocam;
+}
+function parseQR(t){
+  t=String(t).trim();var r={manualUrl:'',model:'',serial:'',brand:'',mfg:''};
+  if(/^https:\/\//i.test(t)){
+    try{var u=new URL(t);r.manualUrl=u.href;var g=function(ks){for(var i=0;i<ks.length;i++){var v=u.searchParams.get(ks[i]);if(v)return v}return''};r.model=g(['model','modelName','modelCode','modelNo','m']);r.serial=g(['serial','serialNo','sn'])}catch(e){}
+  }else{
+    t.split(/[\n;,&]+/).forEach(function(line){var m=line.match(/^\s*([A-Za-z가-힣_ ]+?)\s*[:=]\s*(.+?)\s*$/);if(!m)return;var k=m[1].toLowerCase().replace(/[\s_]/g,''),v=m[2];
+      if(/^(model|modelname|모델명?)$/.test(k))r.model=v;else if(/^(serial|sn|serialno|제조번호|시리얼)$/.test(k))r.serial=v;else if(/^(brand|maker|브랜드|제조사)$/.test(k))r.brand=v;else if(/^(mfg|제조연월)$/.test(k))r.mfg=v});
+    if(!r.model&&/^[A-Za-z0-9\-_\/.]{3,40}$/.test(t))r.model=t;
+  }
+  if(!r.model||R.model(r.model))r.model='';
+  if(r.serial.length>40)r.serial='';
+  if(r.brand.length>30)r.brand='';
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.mfg)||R.mfg(r.mfg))r.mfg='';
+  return r}
+function onQR(text){
+  var q=parseQR(text),got=[];
+  if(q.model)got.push('모델명');if(q.serial)got.push('제조번호');if(q.brand)got.push('브랜드');if(q.mfg)got.push('제조연월');if(q.manualUrl)got.push('설명서 링크');
+  if(!got.length){toast('제품 정보가 아닌 QR이에요: '+String(text).trim().slice(0,30));return}
+  newF('new');F.qr='QR에서 '+got.join(', ')+'을(를) 읽었어요. 나머지를 채워 주세요.';
+  F.d.model=q.model;F.d.serial=q.serial;F.d.brand=q.brand;F.d.mfg=q.mfg;F.d.manualUrl=q.manualUrl;
+  go({name:'form'});
+}
+/* ---------- 파일받기: 내려받은 설명서 파일로 등록 ---------- */
+var DBP=null;
+function idb(){return DBP||(DBP=new Promise(function(res,rej){var r=indexedDB.open('appliance-manuals',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}))}
+function idbRun(mode,fn){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('kv',mode),out;out=fn(t.objectStore('kv'));t.oncomplete=function(){res(out&&out.result)};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
+function idbPut(k,v){return idbRun('readwrite',function(st){return st.put(v,k)})}
+function idbGet(k){return idbRun('readonly',function(st){return st.get(k)})}
+function idbDel(k){return idbRun('readwrite',function(st){return st.delete(k)}).catch(function(){})}
+var OKEXT=/\.(pdf|txt|md|csv|html?)$/i,MAXMB=20,PDFV='3.11.174';
+function fmtSize(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
+function loadPdfJs(){return new Promise(function(res){
+  if(window.pdfjsLib)return res(window.pdfjsLib);
+  var base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+PDFV+'/',sc=document.createElement('script');
+  sc.src=base+'pdf.min.js';
+  sc.onload=function(){var L=window.pdfjsLib;if(L)L.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';res(L||null)};
+  sc.onerror=function(){res(null)};document.head.appendChild(sc)})}
+async function extractPdf(file){
+  var L=await loadPdfJs();if(!L)throw new Error('nopdfjs');
+  var doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  var n=Math.min(doc.numPages,400),pages=[];
+  for(var i=1;i<=n;i++){var p=await doc.getPage(i),tc=await p.getTextContent();pages.push(tc.items.map(function(x){return x.str}).join(' ').replace(/\s+/g,' ').trim())}
+  return pages}
+async function extractText(file){
+  var t=await file.text();
+  if(/\.html?$/i.test(file.name))t=new DOMParser().parseFromString(t,'text/html').body.textContent||'';
+  var parts=t.split(/\n\s*\n/),pages=[],cur='';
+  parts.forEach(function(p){p=p.replace(/\s+/g,' ').trim();if(!p)return;if((cur+' '+p).length>2500&&cur){pages.push(cur);cur=p}else cur=cur?cur+' '+p:p});
+  if(cur)pages.push(cur);return pages}
+function guessItem(name){
+  var f=name.toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
+  for(var i=0;i<S.items.length;i++){var m=(S.items[i].model||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(m.length>=4&&f.indexOf(m)>=0)return S.items[i].id}
+  var cand=S.items.filter(function(i){return filter==='전체'||i.room===filter});
+  return (cand[0]||S.items[0]||{}).id||''}
+function onManualFile(file){
+  var msg='';
+  if(!OKEXT.test(file.name))msg='PDF나 글자 파일(txt, md, csv, html)만 받을 수 있어요';
+  else if(file.size>MAXMB*1048576)msg='파일이 너무 커요. '+MAXMB+'MB 이하로 골라 주세요';
+  else if(!S.items.length)msg='먼저 제품을 등록해 주세요';
+  if(msg){sheet('파일받기',[],'닫기',function(){},'<div class="err" role="alert" style="padding:0 0 8px">'+esc(msg)+'</div>',{noCancel:true});return}
+  var g=guessItem(file.name);
+  sheet('설명서로 받기',[{k:'item',l:'어느 제품의 설명서예요?',t:'select',v:g,opts:S.items.map(function(i){return [i.id,i.name+(i.model?' · '+i.model:'')]}),rule:function(v){return v?'':'제품을 골라 주세요'}}],'저장',function(v){receiveManual(file,v.item)},'<p class="note" style="margin:0"><span data-user>'+esc(file.name)+'</span> · '+fmtSize(file.size)+'</p>');
+}
+async function receiveManual(file,id){
+  var it=item(id);if(!it)return;
+  var pdf=/\.pdf$/i.test(file.name),pages=[],readErr='';
+  toast('설명서를 읽는 중…');
+  try{pages=pdf?await extractPdf(file):await extractText(file)}catch(e){readErr=(e&&e.message==='nopdfjs')?'PDF 읽기 부품을 불러오지 못했어요':'글자를 읽지 못했어요'}
+  var hasText=pages.join('').replace(/\s/g,'').length>=30;
+  var stored=true;
+  try{await idbPut('blob:'+id,file);await idbPut('pages:'+id,{pdf:pdf,pages:hasText?pages:[]})}catch(e){stored=false}
+  if(!stored&&hasText){it.manualText=pages.map(function(t,i){return (pdf?'[p.'+(i+1)+'] ':'')+t}).join('\n').slice(0,20000)}
+  it.manualFile=stored?{name:file.name,size:file.size,n:pages.length,hasText:hasText,pdf:pdf}:null;
+  save();go({name:'detail',id:id});
+  toast(!stored?(hasText?'파일은 저장하지 못했고 글자만 담았어요':'이 화면에서는 파일을 저장할 수 없어요'):hasText?'저장했어요. '+pages.length+(pdf?'쪽':'덩어리')+'의 글자를 읽었어요':'파일은 저장했지만 글자를 읽지 못해 AI는 참고하지 못해요'+(readErr?' ('+readErr+')':' (스캔한 PDF일 수 있어요)'));
+}
+function tokens(q){var w=q.toLowerCase().replace(/[^0-9a-z가-힣]+/g,' ').split(' ').filter(function(x){return x.length>=2}),o={};w.forEach(function(x){o[x]=1;if(/[가-힣]/.test(x)&&x.length>=3){for(var i=0;i<x.length-1;i++)o[x.slice(i,i+2)]=1}});return Object.keys(o)}
+function buildCtx(it,q){
+  var pasted=it.manualText||'',f=it.manualFile;
+  if(!f||!f.hasText)return Promise.resolve(pasted.slice(0,15000));
+  return idbGet('pages:'+it.id).then(function(d){
+    if(!d||!d.pages||!d.pages.length)return pasted.slice(0,15000);
+    var toks=tokens(q),sc=d.pages.map(function(t,i){var l=t.toLowerCase(),s=0;toks.forEach(function(k){var idx=-1,c=0;while(c<5&&(idx=l.indexOf(k,idx+1))>=0)c++;s+=c*(k.length>=3?2:1)});return {i:i,s:s}});
+    sc.sort(function(a,b){return b.s-a.s||a.i-b.i});
+    var top=sc.filter(function(x){return x.s>0}).slice(0,5);if(!top.length)top=sc.slice(0,3);
+    top.sort(function(a,b){return a.i-b.i});
+    return top.map(function(x){return (d.pdf?'[p.'+(x.i+1)+'] ':'[내용 '+(x.i+1)+'] ')+d.pages[x.i].slice(0,3000)}).join('\n')+(pasted?'\n'+pasted.slice(0,3000):'')
+  }).catch(function(){return pasted.slice(0,15000)})}
+function openFile(id){idbGet('blob:'+id).then(function(b){if(!b){toast('저장된 파일을 찾지 못했어요');return}var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}).catch(function(){toast('파일을 열지 못했어요')})}
+/* ---------- 이벤트 ---------- */
+function pickFile(id,fn){var f=$(id);f.value='';f.onchange=function(){var file=f.files&&f.files[0];if(file)fn(file)};f.click()}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-a]');if(!t||t.closest('.ov'))return;var a=t.dataset.a,it=V.id?item(V.id):null;
+  if(a==='menu'){toggleMenu();return}
+  if(a==='lang'){if(S.lang!==t.dataset.v){S.lang=t.dataset.v;save();I18N.set(S.lang);render()}return}
+  if(t.closest('#menu'))closeMenu();
+  if(a==='filter'){filter=t.dataset.v;home()}
+  else if(a==='open'){go({name:'detail',id:t.dataset.id})}
+  else if(a==='home'){go({name:'home'})}
+  else if(a==='back2'){go({name:'detail',id:V.id})}
+  else if(a==='scan'){pickFile('#file',function(file){newF('scan');V={name:'form'};readPlate(file)})}
+  else if(a==='getfile'){pickFile('#mfile',onManualFile)}
+  else if(a==='openfile'){openFile(V.id)}
+  else if(a==='delfile'){sheet('받은 파일 삭제',[],'삭제하기',function(){idbDel('blob:'+it.id);idbDel('pages:'+it.id);it.manualFile=null;save();detail();toast('파일을 지웠어요')},'<p class="note" style="margin:0"><span data-user>'+esc(it.manualFile.name)+'</span> 파일과 읽어 둔 글자가 지워져요.</p>',{danger:true})}
+  else if(a==='qr'){scanQR(onQR)}
+  else if(a==='manualnew'){newF('new');go({name:'form'})}
+  else if(a==='clearsample'){S.items=S.items.filter(function(i){return !i.sample});S.hideNote=true;save();if(V.name==='detail'&&!item(V.id))V={name:'home'};render()}
+  else if(a==='bell'){var al=alerts(90);sheet('다가오는 일',[],'닫기',function(){},al.length?al.map(function(x){return '<div class="sec"><span class="tx"><b>'+esc(x.t)+'</b><span>'+dtxt(x.dl)+'</span></span></div>'}).join(''):'<p class="note">90일 안에 다가오는 일이 없어요.</p>',{noCancel:true})}
+  else if(a==='formback'){if(F.mode==='edit')go({name:'detail',id:F.id});else go({name:'home'})}
+  else if(a==='receipt'){pickFile('#rfile',readReceipt)}
+  else if(a==='saveform'){saveForm()}
+  else if(a==='ask'){go({name:'chat',id:V.id})}
+  else if(a==='sug'){send(t.dataset.v)}
+  else if(a==='send'){send()}
+  else if(a==='edit'){newF('edit',it);go({name:'form'})}
+  else if(a==='del'){sheet('"'+it.name+'" 삭제',[],'삭제하기',function(){S.items=S.items.filter(function(i){return i.id!==it.id});delete S.chats[it.id];idbDel('blob:'+it.id);idbDel('pages:'+it.id);save();go({name:'home'});toast('삭제했어요')},'<p class="note" style="margin:0">이 제품의 일정과 수리 이력도 함께 지워지고 되돌릴 수 없어요.</p>',{danger:true})}
+  else if(a==='manual'){sheet('사용설명서 등록',[
+    {k:'url',l:'설명서 링크 (https://로 시작)',v:it.manualUrl,ph:'https://',t:'url',rule:function(v){if(!v)return'';if(!/^https:\/\//.test(v))return'https:// 로 시작하는 주소만 넣을 수 있어요';try{new URL(v)}catch(x){return'올바른 주소가 아니에요'}return''}},
+    {k:'text',l:'설명서 내용 붙여넣기 (선택)',t:'area',v:it.manualText,ph:'예) [p.32] UE는 세탁물이 한쪽으로 쏠렸다는 뜻…',rule:function(v){return v.length>20000?'내용이 너무 길어요. 2만 자 이내로 줄여 주세요':''}}],'저장',function(v){it.manualUrl=v.url;it.manualText=v.text;save();detail()},'<p class="note" style="margin:0">내용을 붙여 넣으면 AI가 그 내용만 보고 답하고, 쪽수는 (p.32)처럼 적어 둔 만큼 보여줘요.</p>',{qrField:'url'})}
+  else if(a==='done'){var c=it.cons.filter(function(x){return x.id===t.dataset.c})[0];c.next=ymd(addMonths(today(),c.every));save();detail();toast('다음 일정은 '+kdate(c.next)+'이에요')}
+  else if(a==='delcons'){it.cons=it.cons.filter(function(x){return x.id!==t.dataset.c});save();detail()}
+  else if(a==='addcons'){sheet('소모품·청소 일정 추가',[
+    {k:'name',l:'이름',ph:'예: 필터',rule:function(v){return !v?'이름을 넣어 주세요':v.length>20?'20자 이내로 적어 주세요':''}},
+    {k:'verb',l:'할 일',t:'select',v:'교체',opts:[['교체','교체'],['청소','청소']],rule:function(v){return v?'':'할 일을 적어 주세요'}},
+    {k:'every',l:'몇 개월마다',t:'number',v:'6',rule:function(v){return (!/^\d+$/.test(v)||+v<1||+v>120)?'1에서 120 사이 숫자로 적어 주세요':''}},
+    {k:'next',l:'다음 날짜',t:'date',v:ymd(addMonths(today(),6)),rule:function(v){return !v?'날짜를 골라 주세요':!pd(v)?'날짜 모양이 맞지 않아요':''}}],'추가',function(v){it.cons=it.cons||[];it.cons.push({id:'c'+Date.now().toString(36),name:v.name,verb:v.verb,every:+v.every,next:v.next});save();detail()})}
+  else if(a==='addrep'){sheet('수리 이력 추가',[
+    {k:'date',l:'날짜',t:'date',v:ymd(today()),rule:function(v){return !v?'날짜를 골라 주세요':!pd(v)?'날짜 모양이 맞지 않아요':pd(v)>today()?'수리 날짜는 오늘보다 뒤일 수 없어요':''}},
+    {k:'memo',l:'내용',ph:'예: 배수 펌프 교체, 5만원',rule:function(v){return !v?'내용을 넣어 주세요':v.length>100?'100자 이내로 적어 주세요':''}}],'추가',function(v){it.repairs=it.repairs||[];it.repairs.unshift({date:v.date,memo:v.memo});save();detail()})}
+});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var ovs=document.querySelectorAll('.ov'),o=ovs[ovs.length-1];if(o){o.close()}else{var m=$('#menu');if(m&&!m.hidden){closeMenu();var b=$('[data-a=menu]');if(b)b.focus()}}});
+document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.f;if(!k||!F)return;F.d[k]=e.target.value;F.touched[k]=1;checkMain(k);(DEP[k]||[]).forEach(function(x){if(F.touched[x])checkMain(x)})});
+document.addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.f;if(!k||!F)return;F.d[k]=e.target.value;F.touched[k]=1;checkMain(k);(DEP[k]||[]).forEach(function(x){if(F.touched[x])checkMain(x)});
+  var fr=e.target.closest('.fr'),row=fr&&$('.row',fr);if(row&&e.target.value&&F.unsure[k]){delete F.unsure[k];row.classList.remove('warn');var st=$('.st',row);if(st)st.textContent=''}});
+function readReceipt(file){
+  toast('영수증을 읽는 중…');
+  shrink(file,1400).then(function(im){return getSample().then(function(s){if(!s)throw 0;return s.json('사진은 구매 영수증이야. 구매 날짜만 읽어서 JSON 하나로 답해. 키: date(YYYY-MM-DD, 읽을 수 없으면 빈 문자열). 추측하지 마.',{images:[im.blob],cache:false})})})
+  .then(function(r){if(r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')){F.d.purchase=r.date;F.touched.purchase=1;var i=$('#f_purchase');if(i)i.value=r.date;checkMain('purchase');toast('구매일을 '+kdate(r.date)+'로 넣었어요. 맞는지 확인해 주세요')}else toast('날짜를 읽지 못했어요. 직접 골라 주세요')})
+  .catch(function(){toast('이 화면에서는 영수증을 읽을 수 없어요. 직접 골라 주세요')});
+}
+function saveForm(){
+  var d=F.d,first=null;
+  Object.keys(R).forEach(function(k){F.touched[k]=1;if(checkMain(k)&&!first)first=k});
+  if(first){var el=$('#f_'+first);if(el){el.focus();el.scrollIntoView({block:'center'})}return}
+  var name=(d.name||'').trim()||(d.model||'').trim();
+  var rec={name:name,brand:(d.brand||'').trim(),model:(d.model||'').trim(),serial:(d.serial||'').trim(),mfg:d.mfg||'',purchase:d.purchase||'',room:d.room||'기타',kind:guessKind(name),wy:+d.wy,py:+d.py};
+  if(F.mode==='edit'){var it=item(F.id);for(var k in rec)it[k]=rec[k];save();go({name:'detail',id:it.id})}
+  else{rec.id='i'+Date.now().toString(36);rec.manualUrl=/^https:\/\//.test(d.manualUrl||'')?d.manualUrl:'';rec.manualText='';rec.cons=[];rec.repairs=[];S.items.push(rec);save();toast('등록했어요');go({name:'detail',id:rec.id})}
+}
+load();I18N.set(S.lang);render();
+})();
+
+</script>
+</body>
+</html>
